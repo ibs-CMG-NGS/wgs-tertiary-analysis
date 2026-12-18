@@ -1,0 +1,27 @@
+output_dir: "output"
+dpi: 150
+
+experiments:
+  r84285_pilot:
+    parquet: "/data24/processed/base_mod/pipeline_runs/20260708_known_v2/20260709_233927_base_modification_known/out/differential_known_mods_parquet/r84285_pilot.differential_known_mods.parquet"
+    ref_fai: "/data24/ref/wgs/hifi-wdl-resources/GRCm39/mouse_GRCm39.fasta.fai"
+    gtf: "/data24/ref/wgs/hifi-wdl-resources/GRCm39/gencode.vM36.annotation.sorted.gtf.bgz"
+
+filtering:
+  min_per_group_coverage: 5
+  min_5mC_delta: 10.0
+  min_5hmC_ratio_delta: 0.1
+  combine: "and"
+
+genome_overview:
+  min_total_coverage: 10
+  bin_size: 1000000
+
+stats:
+  min_per_group_coverage: 5
+  max_per_group_coverage: 150  # 반복서열/멀티매핑 collapse 아티팩트 제외 (README 참고)
+  fdr_alpha: 0.05
+  point_cap: 300000
+
+annotation:
+  top_n: 200

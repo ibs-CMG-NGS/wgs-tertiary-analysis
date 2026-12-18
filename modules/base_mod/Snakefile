@@ -1,0 +1,172 @@
+# ============================================================
+# base-mod known-mods 다운스트림 분석 (3차 파이프라인)
+# ============================================================
+# hifi-human-wgs-wdl-custom 저장소의 base_modification_known.wdl (2차 파이프라인)
+# 최종 산출물인 known_mods_to_parquet 결과(Parquet)를 입력으로 받는다.
+#
+# WDL 쪽은 결정론적/고비용 원본 처리(정렬~pileup~4그룹 비교~parquet 변환)만
+# 담당하고, 필터 임계값/통계 방법/유전자 주석/시각화처럼 연구자가 반복적으로
+# 바꿔볼 부분은 이 저장소에서 독립적으로 관리한다 (Snakemake DAG 캐싱 덕분에
+# 임계값만 바꿔도 parquet부터 다시 만들 필요 없이 바뀐 룰부터만 재실행됨).
+#
+# 실행:
+#   snakemake --cores 8 --use-conda --configfile config_r84285_pilot.yaml
+#   snakemake --cores 8 --use-conda --configfile config_r84285_pilot.yaml -- \
+#       output/r84285_pilot/r84285_pilot.manhattan_qvalue.png   # 특정 타깃만
+# ============================================================
+
+if not workflow.configfiles:
+    raise WorkflowError(
+        "설정 파일을 --configfile 로 지정하세요.\n"
+        "  예) snakemake --cores 8 --use-conda --configfile config_r84285_pilot.yaml\n"
+        "  config.yaml 은 git 추적용 템플릿이므로 직접 사용하지 마세요."
+    )
+
+EXPERIMENTS = list(config["experiments"].keys())
+OUTDIR = config["output_dir"]
+
+
+def exp_cfg(experiment):
+    return config["experiments"][experiment]
+
+
+def out(experiment, filename):
+    return f"{OUTDIR}/{experiment}/{filename}"
+
+
+rule all:
+    input:
+        expand(out("{e}", "{e}.significant_known_mods.tsv"), e=EXPERIMENTS),
+        expand(out("{e}", "{e}.manhattan_5mC_delta.png"), e=EXPERIMENTS),
+        expand(out("{e}", "{e}.manhattan_5hmC_ratio_delta.png"), e=EXPERIMENTS),
+        expand(out("{e}", "{e}.manhattan_qvalue.png"), e=EXPERIMENTS),
+        expand(out("{e}", "{e}.rescue_scatter.png"), e=EXPERIMENTS),
+        expand(out("{e}", "{e}.delta_histograms.png"), e=EXPERIMENTS),
+        expand(out("{e}", "{e}.top_hits_annotated.tsv"), e=EXPERIMENTS),
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 필터링 -- 그룹별 개별 커버리지 + 델타 임계값 (rescue 산점도/히스토그램 입력)
+# ══════════════════════════════════════════════════════════════════════════════
+rule filter_significant_sites:
+    output:
+        tsv=out("{experiment}", "{experiment}.significant_known_mods.tsv"),
+    params:
+        parquet=lambda wc: exp_cfg(wc.experiment)["parquet"],
+        min_cov=config["filtering"]["min_per_group_coverage"],
+        min_5mc=config["filtering"]["min_5mC_delta"],
+        min_ratio=config["filtering"]["min_5hmC_ratio_delta"],
+        combine=config["filtering"]["combine"],
+    conda:
+        "envs/python_analysis.yaml"
+    shell:
+        "python scripts/filter_significant_sites.py "
+        "--parquet {params.parquet} "
+        "--out-tsv {output.tsv} "
+        "--min-per-group-coverage {params.min_cov} "
+        "--min-5mc-delta {params.min_5mc} "
+        "--min-5hmc-ratio-delta {params.min_ratio} "
+        "--combine {params.combine}"
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# Genome-wide 개요 -- 통계 검정 아님, 커버리지 필터만 건 평균 |델타| 1Mb bin
+# ══════════════════════════════════════════════════════════════════════════════
+rule genome_overview:
+    output:
+        mc=out("{experiment}", "{experiment}.manhattan_5mC_delta.png"),
+        hmc=out("{experiment}", "{experiment}.manhattan_5hmC_ratio_delta.png"),
+    params:
+        parquet=lambda wc: exp_cfg(wc.experiment)["parquet"],
+        ref_fai=lambda wc: exp_cfg(wc.experiment)["ref_fai"],
+        min_cov=config["genome_overview"]["min_total_coverage"],
+        bin_size=config["genome_overview"]["bin_size"],
+    conda:
+        "envs/python_analysis.yaml"
+    shell:
+        "python scripts/genome_overview.py "
+        "--parquet {params.parquet} --ref-fai {params.ref_fai} "
+        "--min-total-coverage {params.min_cov} --bin-size {params.bin_size} "
+        "--out-5mc-png {output.mc} --out-5hmc-png {output.hmc}"
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 사이트별 유의성 검정 (control vs drug_a, 벡터화 G-test + FDR)
+# ══════════════════════════════════════════════════════════════════════════════
+rule stats_test:
+    output:
+        tsv=out("{experiment}", "{experiment}.stats_5mC.tsv"),
+    params:
+        parquet=lambda wc: exp_cfg(wc.experiment)["parquet"],
+        min_cov=config["stats"]["min_per_group_coverage"],
+        max_cov=config["stats"]["max_per_group_coverage"],
+    conda:
+        "envs/python_analysis.yaml"
+    shell:
+        "python scripts/stats_test.py "
+        "--parquet {params.parquet} "
+        "--min-per-group-coverage {params.min_cov} "
+        "--max-per-group-coverage {params.max_cov} "
+        "--out-tsv {output.tsv}"
+
+
+rule manhattan_pvalue_plot:
+    input:
+        stats=out("{experiment}", "{experiment}.stats_5mC.tsv"),
+    output:
+        png=out("{experiment}", "{experiment}.manhattan_qvalue.png"),
+    params:
+        ref_fai=lambda wc: exp_cfg(wc.experiment)["ref_fai"],
+        alpha=config["stats"]["fdr_alpha"],
+        point_cap=config["stats"]["point_cap"],
+    conda:
+        "envs/python_analysis.yaml"
+    shell:
+        "python scripts/manhattan_pvalue_plot.py "
+        "--stats-tsv {input.stats} --ref-fai {params.ref_fai} "
+        "--fdr-alpha {params.alpha} --point-cap {params.point_cap} "
+        "--out-png {output.png}"
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 유전자 주석 -- q-value 상위 N개 사이트에 가장 가까운 gene 매칭
+# ══════════════════════════════════════════════════════════════════════════════
+rule gene_annotation:
+    input:
+        stats=out("{experiment}", "{experiment}.stats_5mC.tsv"),
+    output:
+        tsv=out("{experiment}", "{experiment}.top_hits_annotated.tsv"),
+    params:
+        gtf=lambda wc: exp_cfg(wc.experiment)["gtf"],
+        top_n=config["annotation"]["top_n"],
+    conda:
+        "envs/python_analysis.yaml"
+    shell:
+        "python scripts/gene_annotation.py "
+        "--stats-tsv {input.stats} --gtf {params.gtf} --top-n {params.top_n} "
+        "--out-tsv {output.tsv}"
+
+
+# ══════════════════════════════════════════════════════════════════════════════
+# 시각화 -- rescue 산점도 / 델타 분포
+# ══════════════════════════════════════════════════════════════════════════════
+rule rescue_scatter:
+    input:
+        sig=out("{experiment}", "{experiment}.significant_known_mods.tsv"),
+    output:
+        png=out("{experiment}", "{experiment}.rescue_scatter.png"),
+    conda:
+        "envs/python_analysis.yaml"
+    shell:
+        "python scripts/rescue_scatter.py --sig-tsv {input.sig} --out-png {output.png}"
+
+
+rule delta_histograms:
+    input:
+        sig=out("{experiment}", "{experiment}.significant_known_mods.tsv"),
+    output:
+        png=out("{experiment}", "{experiment}.delta_histograms.png"),
+    conda:
+        "envs/python_analysis.yaml"
+    shell:
+        "python scripts/delta_histograms.py --sig-tsv {input.sig} --out-png {output.png}"

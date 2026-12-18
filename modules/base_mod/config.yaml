@@ -1,0 +1,34 @@
+# 템플릿 -- git 추적용. 실제 경로가 없으므로 --configfile 로 직접 사용하지 말 것.
+# 실제 실행 시 config_<experiment>.yaml 을 복사해서 만들 것.
+
+output_dir: "output"
+dpi: 150
+
+experiments:
+  EXPERIMENT_ID:
+    parquet: "/path/to/EXPERIMENT_ID.differential_known_mods.parquet"
+    ref_fai: "/path/to/reference.fasta.fai"
+    gtf: "/path/to/annotation.sorted.gtf.bgz"
+
+# filter_significant_sites: rescue 산점도/히스토그램/유의사이트 TSV 입력
+filtering:
+  min_per_group_coverage: 5  # 4개 그룹 각각(5mC+5hmC 채널 모두)에 요구하는 최소 커버리지
+  min_5mC_delta: 10.0        # |delta_5mC| 퍼센트 포인트 임계값
+  min_5hmC_ratio_delta: 0.1  # |delta_5hmC_ratio| 임계값 (0-1)
+  combine: "and"             # "and" | "or" -- and가 더 엄격 (점 개수 ↓, 신뢰도 ↑)
+
+# genome_overview: manhattan-style 개요 (통계 검정 아님, 크기만 봄)
+genome_overview:
+  min_total_coverage: 10
+  bin_size: 1000000
+
+# stats_test: control vs drug_a 사이트별 유의성 검정 (G-test + FDR)
+stats:
+  min_per_group_coverage: 5
+  max_per_group_coverage: 150  # 반복서열/멀티매핑 collapse 아티팩트 제외 (README 참고)
+  fdr_alpha: 0.05
+  point_cap: 300000          # manhattan plot에서 비유의 사이트 렌더링 다운샘플 상한
+
+# gene_annotation: q-value 상위 N개 사이트만 GTF와 매칭
+annotation:
+  top_n: 200

@@ -1,0 +1,17 @@
+name: known-mods-analysis
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - snakemake-minimal>=7.32
+  - bedtools>=2.31
+  - pandas>=2.1
+  - numpy>=1.26
+  - scipy>=1.11
+  - statsmodels>=0.14
+  - matplotlib>=3.8
+  - pip:
+      - duckdb>=0.10

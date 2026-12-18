@@ -65,6 +65,9 @@ wgs-tertiary-pipeline/
 │   ├── config.human.yaml        # Human GRCh38 설정 예시
 │   └── cluster_config.yaml      # SLURM 리소스
 │
+├── modules/
+│   └── base_mod/                # 5mC·5hmC known-mods 분석 (독립 모듈, 2026-12-18 이관 — 자체 README)
+│
 ├── bin/                         # 실행 스크립트
 │   ├── prepare_inputs.py        # WDL 결과 파일 자동 탐색 → filelist.csv 생성
 │   ├── run_pipeline.sh          # 메인 실행
