@@ -16,10 +16,10 @@ from make_h2o2_filelist import SAMPLE_RUN_DIRS
 from prepare_inputs import find_required_files, validate_files
 
 WELL_JOINT_DIRS = {
-    "A01": "/mnt/hdd1_1tb/h2o2-wgs/joint-H2O2-A01/20260714_054055_joint",
-    "B01": "/mnt/hdd1_1tb/h2o2-wgs/joint-H2O2-B01/20260714_062818_joint",
-    "C01": "/mnt/hdd2_1tb/h2o2-wgs/joint-H2O2-C01/20260714_071318_joint",
-    "D01": "/mnt/hdd2_1tb/h2o2-wgs/joint-H2O2-D01/20260714_075510_joint",
+    "A01": "/data24/processed/h2o2/H2O2-3_202607/joint-H2O2-A01/20260714_054055_joint",
+    "B01": "/data24/processed/h2o2/H2O2-3_202607/joint-H2O2-B01/20260714_062818_joint",
+    "C01": "/data24/processed/h2o2/H2O2-3_202607/joint-H2O2-C01/20260714_071318_joint",
+    "D01": "/data24/processed/h2o2/H2O2-3_202607/joint-H2O2-D01/20260714_075510_joint",
 }
 
 OUT_CSV = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "filelist_h2o2_joint.csv")

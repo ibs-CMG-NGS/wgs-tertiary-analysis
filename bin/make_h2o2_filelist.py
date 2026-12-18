@@ -12,18 +12,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from prepare_inputs import find_required_files, validate_files
 
 SAMPLE_RUN_DIRS = {
-    "H2O2-A01-ctrl1": ("A", "/mnt/JJ_dis_8tb/h2o2-wgs/H2O2-A01-ctrl1/20260517_163205_humanwgs_singleton"),
-    "H2O2-B01":       ("B", "/mnt/JJ_dis_8tb/h2o2-wgs/H2O2-B01/20260518_163817_humanwgs_singleton"),
-    "H2O2-C01":       ("C", "/mnt/JJ_dis_8tb/h2o2-wgs/H2O2-C01/20260519_205414_humanwgs_singleton"),
-    "H2O2-D01":       ("D", "/mnt/JJ_dis_8tb/h2o2-wgs/H2O2-D01/20260520_184847_humanwgs_singleton"),
-    "H2O2-2-A01":     ("A", "/mnt/JJ_dis_8tb/h2o2-wgs/H2O2-2-A01/20260523_170354_humanwgs_singleton"),
-    "H2O2-2-B01":     ("B", "/mnt/JJ_dis_8tb/h2o2-wgs/H2O2-2-B01/20260524_171651_humanwgs_singleton"),
-    "H2O2-2-C01":     ("C", "/mnt/JJ_dis_8tb/h2o2-wgs/H2O2-2-C01/20260525_182243_humanwgs_singleton"),
-    "H2O2-2-D01":     ("D", "/mnt/JJ_dis_8tb/h2o2-wgs/H2O2-2-D01/20260526_181743_humanwgs_singleton"),
-    "H2O2-3-A01":     ("A", "/mnt/hdd1_1tb/h2o2-wgs/H2O2-3-A01/20260710_102952_humanwgs_singleton"),
-    "H2O2-3-B01":     ("B", "/mnt/hdd1_1tb/h2o2-wgs/H2O2-3-B01/20260711_070817_humanwgs_singleton"),
-    "H2O2-3-C01":     ("C", "/mnt/hdd2_1tb/h2o2-wgs/H2O2-3-C01/20260712_023952_humanwgs_singleton"),
-    "H2O2-3-D01":     ("D", "/mnt/hdd2_1tb/h2o2-wgs/H2O2-3-D01/20260713_134139_humanwgs_singleton"),
+    "H2O2-A01-ctrl1": ("A", "/data24/processed/h2o2/OIM_202605/H2O2-A01-ctrl1/20260517_163205_humanwgs_singleton"),
+    "H2O2-B01":       ("B", "/data24/processed/h2o2/OIM_202605/H2O2-B01/20260518_163817_humanwgs_singleton"),
+    "H2O2-C01":       ("C", "/data24/processed/h2o2/OIM_202605/H2O2-C01/20260519_205414_humanwgs_singleton"),
+    "H2O2-D01":       ("D", "/data24/processed/h2o2/OIM_202605/H2O2-D01/20260520_184847_humanwgs_singleton"),
+    "H2O2-2-A01":     ("A", "/data24/processed/h2o2/OIM_202605/H2O2-2-A01/20260523_170354_humanwgs_singleton"),
+    "H2O2-2-B01":     ("B", "/data24/processed/h2o2/OIM_202605/H2O2-2-B01/20260524_171651_humanwgs_singleton"),
+    "H2O2-2-C01":     ("C", "/data24/processed/h2o2/OIM_202605/H2O2-2-C01/20260525_182243_humanwgs_singleton"),
+    "H2O2-2-D01":     ("D", "/data24/processed/h2o2/OIM_202605/H2O2-2-D01/20260526_181743_humanwgs_singleton"),
+    "H2O2-3-A01":     ("A", "/data24/processed/h2o2/H2O2-3_202607/H2O2-3-A01/20260710_102952_humanwgs_singleton"),
+    "H2O2-3-B01":     ("B", "/data24/processed/h2o2/H2O2-3_202607/H2O2-3-B01/20260711_070817_humanwgs_singleton"),
+    "H2O2-3-C01":     ("C", "/data24/processed/h2o2/H2O2-3_202607/H2O2-3-C01/20260712_023952_humanwgs_singleton"),
+    "H2O2-3-D01":     ("D", "/data24/processed/h2o2/H2O2-3_202607/H2O2-3-D01/20260713_134139_humanwgs_singleton"),
 }
 
 OUT_CSV = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "filelist_h2o2.csv")
